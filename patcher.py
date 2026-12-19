@@ -1676,7 +1676,7 @@ button, .format-toggle-btn, .map-box, .map-container {
     max-width: 100% !important;
     flex: 0 0 auto !important;
     flex-direction: column !important;
-    padding: 10px 10px 8px !important;
+    padding: max(12px, env(safe-area-inset-top)) 10px 8px !important;
     gap: 8px !important;
     border-right: none !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;

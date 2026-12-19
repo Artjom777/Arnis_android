@@ -1,0 +1,37 @@
+name: Check Upstream Arnis Release
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  check-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check latest upstream release and trigger build if new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LATEST_TAG=$(curl -fsSL https://api.github.com/repos/louis-e/arnis/releases/latest | python3 -c "import sys,json; print(json.load(sys.stdin)['tag_name'])")
+          echo "Latest upstream Arnis release: $LATEST_TAG"
+
+          LAST_BUILT_TAG=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/build_patched_apk.yml/runs?per_page=10&status=success" \
+            | python3 -c "import sys,json; runs=json.load(sys.stdin).get('workflow_runs',[]); print(next((r.get('display_title','') for r in runs if '$LATEST_TAG' in r.get('display_title','')), ''))")
+
+          if [ -n "$LAST_BUILT_TAG" ]; then
+            echo "Release $LATEST_TAG already built ($LAST_BUILT_TAG). Skipping."
+            exit 0
+          fi
+
+          echo "New upstream release detected: $LATEST_TAG. Triggering build_patched_apk.yml..."
+          curl -fsSL -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/build_patched_apk.yml/dispatches" \
+            -d "{\"ref\":\"main\",\"inputs\":{\"upstream_tag\":\"${LATEST_TAG}\"}}"
