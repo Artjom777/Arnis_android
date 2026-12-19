@@ -1340,9 +1340,37 @@ pub fn apply_fit_in_place(
 }
 """
             content += scale_in_place
-            with open(pp_path, "w", encoding="utf-8") as f:
-                f.write(content)
-            print("    src/elevation/postprocess.rs patched.")
+
+        # From commit 48 (5ee1b6cb0f): reduce anomaly repair passes on Android to prevent OOM
+        old_passes = "    let passes = if m_per_cell > 4.0 { 2 } else { 10 };"
+        new_passes = """    #[cfg(target_os = "android")]
+    let passes = if m_per_cell > 4.0 { 1 } else { 2 };
+    #[cfg(not(target_os = "android"))]
+    let passes = if m_per_cell > 4.0 { 2 } else { 10 };"""
+        if old_passes in content and 'cfg(target_os = "android")]\n    let passes' not in content:
+            content = content.replace(old_passes, new_passes, 1)
+
+        with open(pp_path, "w", encoding="utf-8") as f:
+            f.write(content)
+        print("    src/elevation/postprocess.rs patched.")
+
+    # From commit 48 (5ee1b6cb0f): cap MAX_ELEVATION_GRID_DIM to 2048 on Android to prevent OOM
+    elev_mod_path = target_dir / "src" / "elevation" / "mod.rs"
+    if elev_mod_path.exists():
+        print(f"--> Patching {elev_mod_path}")
+        with open(elev_mod_path, "r", encoding="utf-8") as f:
+            emod = f.read()
+        old_dim = "pub const MAX_ELEVATION_GRID_DIM: usize = 16384;"
+        new_dim = """#[cfg(target_os = "android")]
+pub const MAX_ELEVATION_GRID_DIM: usize = 2048;
+
+#[cfg(not(target_os = "android"))]
+pub const MAX_ELEVATION_GRID_DIM: usize = 16384;"""
+        if old_dim in emod and "pub const MAX_ELEVATION_GRID_DIM: usize = 2048;" not in emod:
+            emod = emod.replace(old_dim, new_dim, 1)
+            with open(elev_mod_path, "w", encoding="utf-8") as f:
+                f.write(emod)
+            print("    src/elevation/mod.rs patched (MAX_ELEVATION_GRID_DIM = 2048 on Android).")
 
 
 def patch_map_preview(target_dir: Path):
