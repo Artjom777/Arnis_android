@@ -91,7 +91,17 @@ jobs:
       - name: Build APK (arm64-v8a)
         working-directory: ./arnis
         run: |
-          cargo tauri android build --apk --target aarch64
+          for attempt in 1 2 3; do
+            echo "Build attempt $attempt..."
+            if cargo tauri android build --apk --target aarch64; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Attempt $attempt failed (possibly transient Maven/Gradle 429). Retrying in 20s..."
+              sleep 20
+            fi
+          done
+          exit 1
 
       - name: Sign & Align APK
         working-directory: ./arnis
