@@ -1576,10 +1576,56 @@ button, .format-toggle-btn, .map-box, .map-container {
 
 @media (max-width: 850px), (orientation: portrait) {
   .row:has(.logo), .container > .row:first-child { display: none !important; }
-  .container { padding: 8px !important; height: 100vh; display: flex; flex-direction: column; }
-  .flex-container { display: flex !important; flex-direction: column !important; flex: 1 !important; }
-  .map-box { flex: 1 1 48% !important; min-height: 200px !important; max-height: 50vh !important; }
-  .controls-box { flex: 1 1 52% !important; }
+  .container {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 8px !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    box-sizing: border-box !important;
+  }
+  .flex-container {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    gap: 10px !important;
+    position: static !important;
+    margin-top: 0 !important;
+  }
+  .map-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 48% !important;
+    min-height: 200px !important;
+    max-height: 50vh !important;
+    position: relative !important;
+    inset: auto !important;
+    box-sizing: border-box !important;
+  }
+  .controls-box {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 1 1 52% !important;
+    min-height: 0 !important;
+    position: static !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+  }
+  .controls-content,
+  .controls-top,
+  .progress-section,
+  .progress-row {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .progress-bar-container {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+  }
 }
 """
             css += mobile_css

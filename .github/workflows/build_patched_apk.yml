@@ -95,6 +95,11 @@ jobs:
 
       - name: Sign & Align APK
         working-directory: ./arnis
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD || 'android' }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'arnis_key' }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || 'android' }}
         run: |
           BUILD_TOOLS_DIR=$(find "${ANDROID_HOME}/build-tools" -maxdepth 1 -mindepth 1 2>/dev/null | sort -V | tail -n 1)
           ZIPALIGN="${BUILD_TOOLS_DIR}/zipalign"
@@ -103,7 +108,16 @@ jobs:
           UNSIGNED_APK=$(find gen/android/app/build/outputs/apk -name "*.apk" 2>/dev/null | head -n 1)
           echo "Found APK: $UNSIGNED_APK"
 
-          keytool -genkeypair -v -keystore release.keystore -alias arnis_key -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=Arnis, OU=Mobile, O=Arnis, L=City, S=State, C=US"
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "Using signing keystore from GitHub Secret ANDROID_KEYSTORE_BASE64"
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > release.keystore
+          elif [ -f "../release.keystore" ]; then
+            echo "Using persistent signing keystore from repository (release.keystore)"
+            cp "../release.keystore" release.keystore
+          else
+            echo "::warning::No persistent keystore found (set ANDROID_KEYSTORE_BASE64 secret or add release.keystore to repo). Generating temporary keystore."
+            keytool -genkeypair -v -keystore release.keystore -alias "$ANDROID_KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -storepass "$ANDROID_KEYSTORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" -dname "CN=Arnis, OU=Mobile, O=Arnis, L=City, S=State, C=US"
+          fi
 
           if [ -x "$ZIPALIGN" ]; then
             $ZIPALIGN -f -P 16 4 "$UNSIGNED_APK" aligned.apk || $ZIPALIGN -f -p 4 "$UNSIGNED_APK" aligned.apk || cp "$UNSIGNED_APK" aligned.apk
@@ -112,7 +126,7 @@ jobs:
           fi
 
           if [ -x "$APKSIGNER" ]; then
-            $APKSIGNER sign --ks release.keystore --ks-pass pass:android --key-pass pass:android --out arnis-arm64-v8a.apk aligned.apk
+            $APKSIGNER sign --ks release.keystore --ks-pass "pass:${ANDROID_KEYSTORE_PASSWORD}" --key-pass "pass:${ANDROID_KEY_PASSWORD}" --ks-key-alias "$ANDROID_KEY_ALIAS" --out arnis-arm64-v8a.apk aligned.apk
           else
             cp aligned.apk arnis-arm64-v8a.apk
           fi
