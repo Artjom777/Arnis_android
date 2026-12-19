@@ -1575,6 +1575,7 @@ button, .format-toggle-btn, .map-box, .map-container {
 }
 
 @media (max-width: 850px), (orientation: portrait) {
+  /* ── Main Screen ── */
   .row:has(.logo), .container > .row:first-child { display: none !important; }
   .container {
     width: 100% !important;
@@ -1625,6 +1626,118 @@ button, .format-toggle-btn, .map-box, .map-container {
   .progress-bar-container {
     flex: 1 1 auto !important;
     width: 100% !important;
+  }
+
+  /* ── Map Search Box ── */
+  .search-container,
+  .search-box,
+  #city-search-container {
+    max-width: calc(100% - 76px) !important;
+  }
+
+  /* ── Settings Page (Full Mobile Stack) ── */
+  .settings-page {
+    flex-direction: column !important;
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    overflow: hidden !important;
+  }
+  .settings-sidebar {
+    width: 100% !important;
+    max-width: 100% !important;
+    flex: 0 0 auto !important;
+    flex-direction: column !important;
+    padding: 10px 10px 8px !important;
+    gap: 8px !important;
+    border-right: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-sizing: border-box !important;
+  }
+  .settings-brand {
+    display: none !important;
+  }
+  .settings-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex: 0 0 auto !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    gap: 6px !important;
+    padding: 2px 0 !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .settings-page .settings-nav-item {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    padding: 8px 12px !important;
+    gap: 6px !important;
+  }
+  .settings-nav-sub {
+    display: none !important;
+  }
+  .settings-nav-title {
+    font-size: 13px !important;
+  }
+  .settings-search {
+    width: 100% !important;
+  }
+  .settings-page .settings-reset-button {
+    width: 100% !important;
+    padding: 7px 12px !important;
+  }
+  .settings-main {
+    flex: 1 1 auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .settings-topbar {
+    padding: 10px 12px !important;
+    gap: 8px !important;
+    box-sizing: border-box !important;
+  }
+  .settings-page .settings-scrollable {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    width: 100% !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+  }
+  .settings-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 10px 12px 24px !important;
+    box-sizing: border-box !important;
+  }
+  .settings-grid,
+  .settings-tiles,
+  .settings-cards,
+  .settings-page [style*="grid-template-columns"] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .settings-page .setting-tile {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  /* ── Dialogs & Modals ── */
+  .dialog,
+  .dialog-panel,
+  .modal-content,
+  [role="dialog"] {
+    width: calc(100vw - 20px) !important;
+    max-width: calc(100vw - 20px) !important;
+    max-height: calc(100dvh - 24px) !important;
+    box-sizing: border-box !important;
+  }
+  .dialog-grid,
+  .dialog-split {
+    grid-template-columns: minmax(0, 1fr) !important;
   }
 }
 """
