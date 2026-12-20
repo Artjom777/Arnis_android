@@ -1540,8 +1540,140 @@ def patch_gui_web_assets(target_dir: Path):
             </div>"""
             )
 
+        # Restore tiled generation, tile size, and RAM limit controls from commit 2a0fc3b3a5
+        if 'id="tiled-generation-toggle"' not in idx:
+            gen_anchor = '<section class="settings-section" id="settings-section-generation">'
+            pos = idx.find(gen_anchor)
+            if pos != -1:
+                head_end = idx.find('</header>', pos)
+                if head_end != -1:
+                    ins_pos = head_end + len('</header>')
+                    tiled_controls = """
+<div class="settings-grid" style="margin-top: 10px;">
+
+              <div class="setting-grid">
+                <!-- Chunked/Tiled Generation (generate by parts and assemble into 1 world) -->
+                <div class="settings-row setting-tile is-wide">
+                  <label for="tiled-generation-toggle" class="setting-label">
+                    <svg class="icon setting-icon" aria-hidden="true"><use href="#i-layers"></use></svg>
+                    <span class="setting-text">
+                      <span class="setting-heading">
+                        <span data-localize="tiled_generation">Generate in parts (assemble into 1 world)</span>
+                        <span class="tooltip-icon" data-tooltip="Automatically divides selected territory into parts (tiles), generates each part, and merges them into one complete world. Drastically reduces memory usage.">?</span>
+                      </span>
+                      <span class="setting-desc" data-localize="tiled_generation_desc">Automatically divides selected territory into parts and merges them into one complete world.</span>
+                    </span>
+                  </label>
+                  <div class="settings-control">
+                    <input type="checkbox" class="switch" id="tiled-generation-toggle" name="tiled-generation-toggle" checked>
+                  </div>
+                </div>
+
+                <!-- Tile Size Setting (part size) -->
+                <div class="settings-row setting-tile">
+                  <label for="tile-size-select" class="setting-label">
+                    <svg class="icon setting-icon" aria-hidden="true"><use href="#i-blocks"></use></svg>
+                    <span class="setting-text">
+                      <span class="setting-heading">
+                        <span data-localize="tile_size">Tile Size (part size)</span>
+                        <span class="tooltip-icon" data-tooltip="Size of each generation part in blocks. 32-128 uses ultra-low RAM (freeing memory for background apps like music/video). 512 is 1 Minecraft region (recommended). 1024-2048 is faster on high-RAM devices.">?</span>
+                      </span>
+                      <span class="setting-desc" data-localize="tile_size_desc">Block size of each part. Smaller sizes save RAM.</span>
+                    </span>
+                  </label>
+                  <div class="settings-control">
+                    <select id="tile-size-select" name="tile-size-select" class="settings-select">
+                      <option value="32" data-localize="tile_size_32">32×32 (2 chunks — ultra-low RAM)</option>
+                      <option value="64" data-localize="tile_size_64">64×64 (4 chunks — very low RAM)</option>
+                      <option value="128" data-localize="tile_size_128">128×128 (8 chunks — low RAM)</option>
+                      <option value="256" data-localize="tile_size_256">256×256 (16 chunks — minimal RAM)</option>
+                      <option value="512" selected data-localize="tile_size_512">512×512 (1 region — recommended)</option>
+                      <option value="768" data-localize="tile_size_768">768×768 (balanced)</option>
+                      <option value="1024" data-localize="tile_size_1024">1024×1024 (2×2 regions — high RAM)</option>
+                      <option value="1536" data-localize="tile_size_1536">1536×1536 (large)</option>
+                      <option value="2048" data-localize="tile_size_2048">2048×2048 (4×4 regions — maximum)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- RAM Limit Setting -->
+                <div class="settings-row setting-tile">
+                  <label for="ram-limit-select" class="setting-label">
+                    <svg class="icon setting-icon" aria-hidden="true"><use href="#i-hard-drive"></use></svg>
+                    <span class="setting-text">
+                      <span class="setting-heading">
+                        <span data-localize="ram_limit">RAM Allocation Limit</span>
+                        <span class="tooltip-icon" data-tooltip="Maximum RAM allocated for Arnis. If generating a territory exceeds this limit, parts automatically stream to disk to prevent out-of-memory crashes.">?</span>
+                      </span>
+                      <span class="setting-desc" data-localize="ram_limit_desc">Memory limit for generation. Prevents out-of-memory.</span>
+                    </span>
+                  </label>
+                  <div class="settings-control">
+                    <select id="ram-limit-select" name="ram-limit-select" class="settings-select">
+                      <option value="0" selected data-localize="ram_limit_auto">Auto (device memory)</option>
+                      <option value="1024" data-localize="ram_limit_1gb">1 GB (ultra-low)</option>
+                      <option value="2048" data-localize="ram_limit_2gb">2 GB (low)</option>
+                      <option value="3072" data-localize="ram_limit_3gb">3 GB (standard mobile)</option>
+                      <option value="4096" data-localize="ram_limit_4gb">4 GB (balanced)</option>
+                      <option value="6144" data-localize="ram_limit_6gb">6 GB (powerful)</option>
+                      <option value="8192" data-localize="ram_limit_8gb">8 GB (high performance)</option>
+                      <option value="12288" data-localize="ram_limit_12gb">12 GB (maximum)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Additional Buildings (Overture Maps ML-derived footprints) -->
+                <div class="settings-row setting-tile">
+                  <label for="overture-toggle" class="setting-label">
+                    <svg class="icon setting-icon" aria-hidden="true"><use href="#i-building"></use></svg>
+
+</div>
+"""
+                    idx = idx[:ins_pos] + tiled_controls + idx[ins_pos:]
+
         with open(index_path, "w", encoding="utf-8") as f:
             f.write(idx)
+
+    # 1b. locales/ru.json: Restore exact custom keys from commit 2a0fc3b3a5
+    ru_json_path = gui_dir / "locales" / "ru.json"
+    if ru_json_path.exists():
+        import json
+        with open(ru_json_path, "r", encoding="utf-8") as f:
+            ru_data = json.load(f)
+        custom_ru = {
+            "tiled_generation": "Генерация по частям (в 1 мир)",
+            "tiled_generation_desc": "Автоматически делит территорию на части и собирает их в один единый мир. Снижает нагрузку на память.",
+            "tile_size": "Размер части (плитки)",
+            "tile_size_desc": "Размер каждой части в блоках. Меньший размер экономит ОЗУ, больший — быстрее на мощных устройствах.",
+            "tile_size_32": "32×32 (2 чанка — ультра-мало ОЗУ)",
+            "tile_size_64": "64×64 (4 чанка — очень мало ОЗУ)",
+            "tile_size_128": "128×128 (8 чанков — мало ОЗУ)",
+            "tile_size_256": "256×256 (16 чанков — минимум ОЗУ)",
+            "tile_size_512": "512×512 (1 регион — рекомендуется)",
+            "tile_size_768": "768×768 (сбалансированный)",
+            "tile_size_1024": "1024×1024 (2×2 региона — для мощных устройств)",
+            "tile_size_1536": "1536×1536 (большой)",
+            "tile_size_2048": "2048×2048 (4×4 региона — максимум)",
+            "ram_limit": "Лимит оперативной памяти (ОЗУ)",
+            "ram_limit_desc": "Ограничивает максимальный объем ОЗУ для программы. Предотвращает вылеты из-за нехватки памяти.",
+            "ram_limit_auto": "Автоматически (по памяти устройства)",
+            "ram_limit_1gb": "1 ГБ (ультра-экономный)",
+            "ram_limit_2gb": "2 ГБ (низкое потребление)",
+            "ram_limit_3gb": "3 ГБ (стандарт мобильных)",
+            "ram_limit_4gb": "4 ГБ (сбалансированный)",
+            "ram_limit_6gb": "6 ГБ (для мощных устройств)",
+            "ram_limit_8gb": "8 ГБ (высокая производительность)",
+            "ram_limit_12gb": "12 ГБ (максимум)",
+            "tiles_progress": "Плитки: {done} / {total}",
+        }
+        changed = False
+        for k, v in custom_ru.items():
+            if k not in ru_data:
+                ru_data[k] = v
+                changed = True
+        if changed:
+            with open(ru_json_path, "w", encoding="utf-8") as f:
+                json.dump(ru_data, f, ensure_ascii=False, indent=2)
 
     # 2. styles.css: Add mobile vertical layout and progress badge styles
     css_path = gui_dir / "css" / "styles.css"
